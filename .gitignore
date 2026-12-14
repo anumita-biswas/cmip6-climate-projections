@@ -1,0 +1,7 @@
+# Python & OS artifacts
+__pycache__/
+*.pyc
+.DS_Store
+
+# Local working outputs & heavy Earth Engine cache (public site lives in docs/)
+outputs/
