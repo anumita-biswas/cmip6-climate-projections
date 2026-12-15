@@ -138,6 +138,24 @@ REGIONS = {
         "mode": "country",
         "country_na": "Australia",
     },
+    "south_america": {
+        "title": "South America",
+        "bbox": (-82.5, -56.5, -34.0, 13.5),
+        "center_lat": -18.0,
+        "reduce_scale_m": 100_000,
+        "map_ddeg": 0.5,
+        "mode": "wld_rgn",
+        "wld_rgns": ["South America"],
+    },
+    "africa": {
+        "title": "Africa",
+        "bbox": (-18.5, -35.5, 52.0, 38.0),
+        "center_lat": 2.0,
+        "reduce_scale_m": 125_000,
+        "map_ddeg": 0.5,
+        "mode": "wld_rgn",
+        "wld_rgns": ["Africa"],
+    },
 }
 
 SCENARIO_COLORS = {
@@ -615,7 +633,7 @@ def plot_period_comparison(summary_df: pd.DataFrame, region_keys: list) -> Path:
     # Panel C: End-of-Century Temperature vs Precipitation Scatter
     ax3 = fig.add_subplot(gs[1, :])
     ax3.axhline(0, color="#777777", lw=0.9, ls="--")
-    reg_markers = ["o", "s", "^", "D", "P", "X"]
+    reg_markers = ["o", "s", "^", "D", "P", "X", "v", "*"]
     eoc = summary_df[summary_df["period"] == "End-of-Century (2071–2100)"]
     for idx, rk in enumerate(region_keys):
         r_eoc = eoc[eoc["region_id"] == rk]
@@ -682,7 +700,7 @@ def plot_spatial_region(region_key: str, grid: dict) -> Path:
         ax.set_ylim(south, north)
         ax.set_xlabel("Longitude (°E)", fontsize=9)
         if idx in (0, 2):
-            ax.set_ylabel("Latitude (°)" if cfg["center_lat"] < 0 else "Latitude (°N)", fontsize=9)
+            ax.set_ylabel("Latitude (°)" if south < 0 else "Latitude (°N)", fontsize=9)
         cb = fig.colorbar(im, ax=ax, fraction=0.04, pad=0.02, extend="both")
         cb.set_label(cblabel, fontsize=9, fontweight="bold")
         ax.set_title(title, fontsize=11, fontweight="bold", loc="left", pad=8)
@@ -759,12 +777,22 @@ def main() -> None:
 
     if args.plot_cached_only:
         ts_frames = []
+        loaded_regions = []
+        all_requested = "all" in args.region
         for rk in target_regions:
-            ts_frames.append(_load_cached_timeseries(rk, args.models))
+            try:
+                ts_frames.append(_load_cached_timeseries(rk, args.models))
+            except FileNotFoundError:
+                if all_requested:
+                    print(f"Skipping uncached region: {REGIONS[rk]['title']} (not downloaded yet)")
+                    continue
+                raise
+            loaded_regions.append(rk)
             cache_npz = CACHE_DIR / f"spatial_{rk}_{len(args.models)}m.npz"
             if cache_npz.exists() and not args.skip_maps:
                 p_map = plot_spatial_region(rk, dict(np.load(cache_npz)))
                 print(f"Replotted cached spatial map: {p_map}")
+        target_regions = loaded_regions
     else:
         init_ee(args.project)
         all_wld_rgns = list(

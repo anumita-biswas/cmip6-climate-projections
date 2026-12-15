@@ -23,3 +23,11 @@ australia,Australia,ssp245,Mid-Century (2041–2070),1.641,1.122,2.308,3.601,-11
 australia,Australia,ssp245,End-of-Century (2071–2100),2.404,1.501,3.151,3.077,-10.106,25.47,24.781,1.335
 australia,Australia,ssp585,Mid-Century (2041–2070),2.219,1.631,2.805,5.669,-9.089,41.161,24.596,1.367
 australia,Australia,ssp585,End-of-Century (2071–2100),4.348,3.242,5.49,9.657,-14.632,67.915,26.725,1.415
+south_america,South America,ssp245,Mid-Century (2041–2070),1.622,1.161,2.213,-0.723,-1.886,1.256,23.854,4.017
+south_america,South America,ssp245,End-of-Century (2071–2100),2.339,1.716,3.035,-0.217,-2.276,0.854,24.571,4.037
+south_america,South America,ssp585,Mid-Century (2041–2070),2.323,1.842,2.911,-3.665,-5.315,-1.579,24.556,3.897
+south_america,South America,ssp585,End-of-Century (2071–2100),4.309,3.259,5.509,-5.493,-7.444,-2.582,26.542,3.824
+africa,Africa,ssp245,Mid-Century (2041–2070),1.849,1.364,2.535,5.309,0.295,14.231,26.592,1.907
+africa,Africa,ssp245,End-of-Century (2071–2100),2.652,2.011,3.509,5.707,-2.816,15.752,27.394,1.914
+africa,Africa,ssp585,Mid-Century (2041–2070),2.489,1.715,3.122,9.456,0.981,22.686,27.232,1.982
+africa,Africa,ssp585,End-of-Century (2071–2100),4.677,3.317,5.823,15.042,3.067,35.315,29.419,2.084

@@ -1,6 +1,6 @@
 """Build dryness/latitude stats CSV and an interactive HTML report for CMIP6 climate projections.
 
-Reads the 5-region outputs under future_climate_projections/outputs/ and cached
+Reads the 8-region outputs under future_climate_projections/outputs/ and cached
 spatial grids under future_climate_projections/outputs/cache/ to produce:
   - future_climate_projections/outputs/cmip6_regional_dryness_and_latitude_stats.csv
   - future_climate_projections/outputs/climate_projections_report.html
@@ -22,7 +22,16 @@ OUT_DIR = HERE / "outputs"
 CACHE_DIR = OUT_DIR / "cache"
 DOCS_DIR = HERE / "docs"
 
-REGION_ORDER = ["united_states", "north_america", "europe", "asia", "india", "australia"]
+REGION_ORDER = [
+    "united_states",
+    "north_america",
+    "europe",
+    "asia",
+    "india",
+    "australia",
+    "south_america",
+    "africa",
+]
 REGION_META = {
     "united_states": {
         "name": "United States (CONUS)",
@@ -45,7 +54,7 @@ REGION_META = {
         "map_file": "03_spatial_projections_north_america.png",
         "regime": "Extreme Arctic warming & wetting; southern drying",
         "takeaways": [
-            "Shows the strongest continental warming of all 6 regions: +3.9°C (SSP2-4.5) to +6.9°C (SSP5-8.5) overall, surging to +8.0°C across Arctic North America (≥60°N).",
+            "Shows the strongest continental warming of all 8 regions: +3.9°C (SSP2-4.5) to +6.9°C (SSP5-8.5) overall, surging to +8.0°C across Arctic North America (≥60°N).",
             "Precipitation increases across 88% of land under SSP5-8.5 (+16.4% regional mean), driven by a massive +39.4% surge in the Arctic (100% of grid cells wetting).",
             "At the southern end, Mexico & Central America (<30°N) experience drying across 64% of land alongside +4.4°C of warming—heightening drought stress.",
         ],
@@ -58,7 +67,7 @@ REGION_META = {
         "map_file": "03_spatial_projections_europe.png",
         "regime": "Sharpest north–south split: Mediterranean drought vs. wet North",
         "takeaways": [
-            "Europe's modest +3.7% average precipitation change under SSP5-8.5 masks the starkest regional drying signal in the dataset: 47.4% of European land gets drier.",
+            "Europe's modest +3.7% average precipitation change under SSP5-8.5 masks one of the starkest north–south drying splits in the dataset: 47.4% of European land gets drier.",
             "100% of Mediterranean/Southern Europe (<45°N) dries—averaging -9.5% under SSP2-4.5 and -18.9% under SSP5-8.5—while warming +5.1°C.",
             "In sharp contrast, 100% of Northern Europe (≥58°N) gets wetter (+19.0% under SSP5-8.5) alongside +5.9°C of warming.",
         ],
@@ -85,7 +94,7 @@ REGION_META = {
         "regime": "Hotter baseline + intense monsoon rainfall surge",
         "takeaways": [
             "Warming in absolute °C is smaller than high-latitude continents (+2.4°C SSP2-4.5 to +4.2°C SSP5-8.5), but starts from an already-hot 24.2°C baseline—pushing annual mean temperatures to 28.5°C under SSP5-8.5.",
-            "Records the largest regional precipitation jump of all 6 regions: +12.2% (SSP2-4.5) to +28.1% (SSP5-8.5), with 99.7% of land wetting and 90.2% increasing by more than +15%.",
+            "Records the largest regional precipitation jump of all 8 regions: +12.2% (SSP2-4.5) to +28.1% (SSP5-8.5), with 99.7% of land wetting and 90.2% increasing by more than +15%.",
             "Inter-model rainfall spread is wide (-14.6% to +24.6% under SSP2-4.5; +1.3% to +47.0% under SSP5-8.5), underscoring high flood and monsoon-variability risk.",
         ],
     },
@@ -100,6 +109,32 @@ REGION_META = {
             "Warming reaches +2.4°C (SSP2-4.5) to +4.3°C (SSP5-8.5) on top of a hot 22.4°C baseline—pushing continental averages to 26.7°C (and 28.0°C in Australia's own ACCESS-CM2 model).",
             "Southwest Australia (<123°E, <−24°S) mirrors Mediterranean Europe's drying: 60.6% of land dries under SSP5-8.5 (5th percentile −29.2%), alongside drying across Victoria, South Australia, and Tasmania.",
             "Click Australia ↗ for a striking model contrast: both ACCESS-CM2 (+5.49°C, −11.3%) and CESM2 (+5.46°C, −14.6%) project severe continental drying, while EC-Earth3 (+67.9%) pulls the ensemble rainfall mean positive (+9.7%).",
+        ],
+    },
+    "south_america": {
+        "name": "South America",
+        "short": "South America",
+        "hemisphere": "S",
+        "color": "#DB2777",
+        "map_file": "03_spatial_projections_south_america.png",
+        "regime": "Only continent drying overall: Amazon & Chile drought vs. wet Pampas",
+        "takeaways": [
+            "Warming reaches +2.3°C (SSP2-4.5) to +4.3°C (SSP5-8.5) on a warm 22.2°C baseline—peaking inside the Amazon Basin (+4.8°C under SSP5-8.5) while ocean-buffered southern latitudes warm less (+2.8°C at 45–60°S).",
+            "Unique among all 8 regions, continental average rainfall declines (−0.2% under SSP2-4.5; −5.5% under SSP5-8.5), with all 5 CMIP6 models agreeing on drying (−7.4% to −2.6%) and 66.9% of land getting drier.",
+            "Strong internal contrast: 94.9% of the Amazon Basin (−9.6%) and 85.6% of Central & Southern Chile (−17.0%) dry under SSP5-8.5, whereas 100% of Southeastern South America / Pampas gets wetter (+14.6%).",
+        ],
+    },
+    "africa": {
+        "name": "Africa",
+        "short": "Africa",
+        "hemisphere": "N/S",
+        "color": "#65A30D",
+        "map_file": "03_spatial_projections_africa.png",
+        "regime": "Hottest baseline; Maghreb & Southern drying vs. wetter Sahel & East",
+        "takeaways": [
+            "Starts from the hottest baseline of all 8 regions (24.7°C) and warms +2.7°C (SSP2-4.5) to +4.7°C (SSP5-8.5)—pushing continental annual averages to 29.4°C (and 30.7°C in ACCESS-CM2), with the Sahara and Southern Africa exceeding +5°C.",
+            "Continental rainfall rises +5.7% (SSP2-4.5) to +15.0% (SSP5-8.5), propelled by wetting across East Africa & the Horn (+47.7%) and large relative gains over arid Sahara/Sahel cells—yet 35.7% of African land still dries.",
+            "Sharp poleward drying belts at both ends of the continent: 97.5% of Mediterranean North Africa / Maghreb (−28.3% under SSP5-8.5) and 90.3% of Southern Africa (−9.2%) dry alongside ~5°C of warming.",
         ],
     },
 }
@@ -177,7 +212,6 @@ def compute_spatial_metrics() -> tuple[dict, pd.DataFrame]:
 
             # Latitude bands (distance from equator so both N and S hemispheres compare cleanly)
             abs_lats = np.abs(lats2d)
-            hemi = REGION_META[rk]["hemisphere"]
             bands_list = []
             for label, lo, hi in LAT_BANDS:
                 m = valid & (abs_lats >= lo) & (abs_lats < hi)
@@ -185,9 +219,17 @@ def compute_spatial_metrics() -> tuple[dict, pd.DataFrame]:
                     wm = w_all[m]
                     dtm = g[dt_k][m]
                     dpm = g[dp_k][m]
+                    band_lats = lats2d[m]
+                    n_share = float((band_lats >= 0).mean())
+                    if n_share >= 0.95:
+                        band_hemi = "N"
+                    elif n_share <= 0.05:
+                        band_hemi = "S"
+                    else:
+                        band_hemi = "N/S"
                     b_obj = {
                         "band": label,
-                        "hemi_band": f"{label}{hemi}",
+                        "hemi_band": f"{label}{band_hemi}",
                         "dt_mean": round(wavg(dtm, wm), 2),
                         "dp_mean": round(wavg(dpm, wm), 1),
                         "pct_drying": round(wshare(dpm < 0.0, wm), 1),
@@ -235,6 +277,14 @@ def compute_spatial_metrics() -> tuple[dict, pd.DataFrame]:
             "australia": [
                 ("Southwest Australia (<123°E, <24°S)", "dry", lambda lo, la: (lo < 123) & (la < -24)),
                 ("Central & Inland Outback", "wet", lambda lo, la: (lo >= 125) & (lo <= 147) & (la >= -31) & (la <= -18)),
+            ],
+            "south_america": [
+                ("Amazon Basin (15°S–5°N)", "dry", lambda lo, la: (la >= -15) & (la <= 5) & (lo >= -75) & (lo <= -48)),
+                ("SE South America & Pampas", "wet", lambda lo, la: (lo >= -66) & (lo <= -48) & (la >= -42) & (la <= -22)),
+            ],
+            "africa": [
+                ("Mediterranean N. Africa / Maghreb (≥28°N)", "dry", lambda lo, la: la >= 28),
+                ("East Africa & Horn (≥28°E, 12°S–15°N)", "wet", lambda lo, la: (lo >= 28) & (la >= -12) & (la <= 15)),
             ],
         }
         hotspots = {"ssp245": [], "ssp585": []}
@@ -1181,7 +1231,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <p class="lead">
       Projected 21st-century climate shifts across the
       <strong>United States (CONUS)</strong>, <strong>North America</strong>, <strong>Europe</strong>,
-      <strong>Asia</strong>, <strong>India</strong>, and <strong>Australia</strong>—comparing moderate emissions (<strong>SSP2-4.5</strong>)
+      <strong>Asia</strong>, <strong>India</strong>, <strong>Australia</strong>, <strong>South America</strong>, and <strong>Africa</strong>—comparing moderate emissions (<strong>SSP2-4.5</strong>)
       against high fossil-fuel emissions (<strong>SSP5-8.5</strong>) relative to the 1985–2014 baseline.
     </p>
     <div class="hero-subtext">
@@ -1227,7 +1277,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="section-head">
       <div>
         <h2>1. Big-Picture Conclusions</h2>
-        <p>Toggle the scenario and time horizon above to see how warming, rainfall, and drying intensify across all six regions (5 Northern Hemisphere + Australia).</p>
+        <p>Toggle the scenario and time horizon above to see how warming, rainfall, and drying intensify across all eight regions spanning six inhabited continents.</p>
       </div>
       <span class="badge-state" id="overview-badge">SSP5-8.5 &middot; End-of-Century (2071–2100)</span>
     </div>
@@ -1287,8 +1337,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <h2>3. Poleward Amplification: How Climate Shifts Increase Away from the Equator</h2>
         <p>
           Area-weighted end-of-century (2071–2100) changes grouped by latitude band confirm that
-          <strong>warming rises steeply toward the Arctic</strong> across every continent, while
-          <strong>precipitation peaks at both poles and the tropical monsoon belt</strong>—dipping in the mid-latitude subtropics.
+          <strong>warming rises steeply toward the Arctic</strong> across Northern Hemisphere continents (whereas ocean-buffered southern South America warms less at 45–60°S than the Amazon), while
+          <strong>subtropical mid-latitudes (25–45°) experience broad drying</strong> across Southern Europe, North/Southern Africa, and Southwest Australia.
         </p>
       </div>
       <span class="badge-state" id="lat-badge">End-of-Century (2071–2100) &middot; SSP5-8.5</span>
@@ -1297,13 +1347,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="charts-2col">
       <div class="chart-box">
         <h3 class="chart-title">Warming by Distance from Equator (°C, 2071–2100)</h3>
-        <p class="chart-subtitle">Arctic/boreal bands (60–80°N) warm ~1.8–2.3× faster than low latitudes (0–25°N/S); Australia spans 10–44°S.</p>
+        <p class="chart-subtitle">Northern Arctic bands (60–80°N) warm ~1.8–2.3× faster than low latitudes; ocean-buffered S. America reverses the slope (+4.6°C at 0–25° vs. +2.8°C at 45–60°S).</p>
         <svg id="svg-lat-temp" class="chart-svg" viewBox="0 0 540 315"></svg>
         <div class="legend-inline" id="lat-legend"></div>
       </div>
       <div class="chart-box">
         <h3 class="chart-title">Precipitation Change by Distance from Equator (%, 2071–2100)</h3>
-        <p class="chart-subtitle">100% of cells above 60°N wet; subtropical belts (Southern Europe, &lt;25°N N. America, SW Australia) dry.</p>
+        <p class="chart-subtitle">100% of cells above 60°N wet and arid Sahara/Sahel cells lift Africa 0–25°; subtropical belts (S. Europe, Africa 25–45°, S. America 0–25° &amp; 45–60°S) dry.</p>
         <svg id="svg-lat-precip" class="chart-svg" viewBox="0 0 540 315"></svg>
         <div class="legend-inline">
           <span><i class="swatch" style="background:#0369a1"></i>Above 0% = wetter on average</span>
@@ -1319,7 +1369,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div>
         <h2>4. Dryness &amp; Wetting Footprint: Where Averages Hide Drought Risk</h2>
         <p>
-          Regional average rainfall rises in all six regions, yet large swaths of land still get drier.
+          Regional average rainfall rises in seven of the eight regions (only South America declines overall), yet large swaths of land across nearly every continent still get drier.
           Below is the <strong>area-weighted share of land</strong> projected to dry or wet by 2071–2100, paired with each continent's sharpest drying vs. wetting sub-regions.
         </p>
       </div>
@@ -1342,7 +1392,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="callout-box">
         <strong>Why dryness risk is even broader than rainfall maps alone suggest:</strong>
         Warmer air exponentially increases atmospheric evaporative demand (~7% more moisture-holding capacity per °C).
-        In regions where precipitation drops (Mediterranean Europe, Southwest &amp; Southern Australia, Turkey/Levant, Mexico/Central America, U.S. Central &amp; Southern Plains),
+        In regions where precipitation drops (Amazon Basin, Central &amp; Southern Chile, Mediterranean Europe &amp; North Africa, Southern Africa, Southwest &amp; Southern Australia, Turkey/Levant, Mexico/Central America, U.S. Central &amp; Southern Plains),
         <strong>compound heat + drying</strong> sharply intensifies drought and wildfire risk. Even where annual precipitation stays near 0% or rises modestly (+1% to +5%),
         +3°C to +5.5°C of warming can still dry out soils during summer growing seasons.
       </div>
@@ -1376,7 +1426,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <summary>View Combined Multi-Region Publication Figures (PNG)</summary>
       <div class="static-grid">
         <div>
-          <p class="chart-subtitle" style="margin-bottom:6px;"><strong>Figure 1:</strong> All-6-Region 1985–2100 Trajectories (<a href="01_regional_temp_and_precip_trajectories.png" target="_blank">open PNG</a>)</p>
+          <p class="chart-subtitle" style="margin-bottom:6px;"><strong>Figure 1:</strong> All-8-Region 1985–2100 Trajectories (<a href="01_regional_temp_and_precip_trajectories.png" target="_blank">open PNG</a>)</p>
           <img src="01_regional_temp_and_precip_trajectories.png" alt="Multi-region trajectories">
         </div>
         <div>
@@ -1391,7 +1441,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <section id="table">
     <div class="section-head">
       <div>
-        <h2>6. Complete 6-Region Statistics Table</h2>
+        <h2>6. Complete 8-Region Statistics Table</h2>
         <p>Ensemble means and 5-model min–max ranges for mid-century (2041–2070) and end-of-century (2071–2100), plus 2071–2100 area-weighted drying land share.</p>
       </div>
     </div>
@@ -1774,7 +1824,7 @@ function renderOverview() {
   const ratio = (avg585 / avg245).toFixed(2);
 
   const arcticNA = DATA.spatial.north_america.hotspots[sc].find(h => h.zone.includes("Arctic"));
-  const medEU = DATA.spatial.europe.hotspots[sc].find(h => h.zone.includes("Mediterranean"));
+  const driestHotspot = DATA.spatial[driest.rk].hotspots[sc].find(h => h.kind === "dry") || DATA.spatial[driest.rk].hotspots[sc][0];
 
   document.getElementById("kpi-grid").innerHTML = `
     <div class="kpi-card warm">
@@ -1785,7 +1835,7 @@ function renderOverview() {
     <div class="kpi-card dry">
       <div class="kpi-label">Largest Drying Footprint (2071–2100)</div>
       <div class="kpi-value" style="color:var(--dry-strong)">${driest.sp.pct_dry_total.toFixed(1)}% of land</div>
-      <p class="kpi-desc"><strong>${driest.short}</strong> sees the widest drying under ${sc.toUpperCase()}, led by Mediterranean Europe at <strong>${fmtSigned(medEU.dp_mean, 1, "%")}</strong> (100% of grid cells drying).</p>
+      <p class="kpi-desc"><strong>${driest.short}</strong> sees the widest drying under ${sc.toUpperCase()}, including ${driestHotspot.zone} at <strong>${fmtSigned(driestHotspot.dp_mean, 1, "%")}</strong> (${driestHotspot.pct_drying.toFixed(0)}% drying).</p>
     </div>
     <div class="kpi-card wet">
       <div class="kpi-label">Largest Rainfall Surge</div>
@@ -1795,7 +1845,7 @@ function renderOverview() {
     <div class="kpi-card amber">
       <div class="kpi-label">Emissions Choice Multiplier</div>
       <div class="kpi-value" style="color:#b45309">${ratio}× hotter</div>
-      <p class="kpi-desc">Across all 6 regions in ${periodLabel(pk).toLowerCase()}, SSP5-8.5 averages <strong>${fmtSigned(avg585, 2, "°C")}</strong> vs. <strong>${fmtSigned(avg245, 2, "°C")}</strong> under SSP2-4.5.</p>
+      <p class="kpi-desc">Across all ${DATA.region_order.length} regions in ${periodLabel(pk).toLowerCase()}, SSP5-8.5 averages <strong>${fmtSigned(avg585, 2, "°C")}</strong> vs. <strong>${fmtSigned(avg245, 2, "°C")}</strong> under SSP2-4.5.</p>
     </div>
   `;
 
@@ -1853,7 +1903,7 @@ function renderOverview() {
 /* ---------- Section 2: Interactive 1985-2100 Trajectories ---------- */
 function initTsPills() {
   const row = document.getElementById("ts-region-pills");
-  const items = [{ id: "all", label: "Compare All 6 Regions" }].concat(
+  const items = [{ id: "all", label: `Compare All ${DATA.region_order.length} Regions` }].concat(
     DATA.region_order.map(rk => ({ id: rk, label: DATA.regions[rk].short }))
   );
   row.innerHTML = items.map(it =>
@@ -2020,10 +2070,10 @@ function renderTrajectories() {
   const allMode = state.tsRegion === "all";
   const sc = state.scenario;
   document.getElementById("ts-temp-title").textContent = allMode
-    ? `Temperature Anomaly — All 6 Regions (${scenLabel(sc)})`
+    ? `Temperature Anomaly — All ${DATA.region_order.length} Regions (${scenLabel(sc)})`
     : `Temperature Anomaly — ${DATA.regions[state.tsRegion].name}`;
   document.getElementById("ts-precip-title").textContent = allMode
-    ? `Precipitation Change — All 6 Regions (${scenLabel(sc)})`
+    ? `Precipitation Change — All ${DATA.region_order.length} Regions (${scenLabel(sc)})`
     : `Precipitation Change — ${DATA.regions[state.tsRegion].name}`;
 
   drawTsChart("svg-ts-temp", "temp");
@@ -2051,10 +2101,20 @@ function renderLatitudeCharts() {
     const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
     const isTemp = metric === "temp";
 
-    const yMin = isTemp ? 0 : -24;
-    const yMax = isTemp ? 9 : 46;
+    const allVals = [];
+    DATA.region_order.forEach(rk => {
+      DATA.spatial[rk].lat_bands[sc].forEach(x => allVals.push(isTemp ? x.dt_mean : x.dp_mean));
+    });
+    const yMin = isTemp ? 0 : Math.min(-24, Math.floor(Math.min(...allVals) / 10) * 10 - 4);
+    const yMax = isTemp ? Math.max(9, Math.ceil(Math.max(...allVals)) + 1) : Math.max(46, Math.ceil(Math.max(...allVals) / 10) * 10 + 4);
     const yScale = v => pad.t + ph - ((v - yMin) / (yMax - yMin)) * ph;
-    const yTicks = isTemp ? [0, 2, 4, 6, 8] : [-20, -10, 0, 10, 20, 30, 40];
+    const yTicks = [];
+    if (isTemp) {
+      for (let v = 0; v <= yMax; v += 2) yTicks.push(v);
+    } else {
+      const pStep = (yMax - yMin) > 75 ? 20 : 10;
+      for (let v = Math.ceil(yMin / pStep) * pStep; v <= yMax; v += pStep) yTicks.push(v);
+    }
 
     let html = "";
     yTicks.forEach(v => {
@@ -2074,13 +2134,14 @@ function renderLatitudeCharts() {
         })
         .filter(Boolean);
 
-      const barW = Math.min(20, (grpW - 18) / Math.max(1, present.length));
-      const totalW = barW * present.length + (present.length - 1) * 3;
+      const gap = present.length > 6 ? 2 : 3;
+      const barW = Math.min(20, (grpW - 14 - gap * Math.max(0, present.length - 1)) / Math.max(1, present.length));
+      const totalW = barW * present.length + Math.max(0, present.length - 1) * gap;
       const startX = gx + (grpW - totalW) / 2;
 
       present.forEach((p, idx) => {
         const val = isTemp ? p.item.dt_mean : p.item.dp_mean;
-        const x = startX + idx * (barW + 3);
+        const x = startX + idx * (barW + gap);
         const y0 = yScale(0);
         const yv = yScale(val);
         const yTop = Math.min(y0, yv);
@@ -2143,8 +2204,8 @@ function renderDryness() {
     `;
   }).join("");
 
-  // Hotspot contrast cards (Europe, Australia, US, North America, Asia)
-  document.getElementById("hotspot-grid").innerHTML = ["europe", "australia", "united_states", "north_america", "asia"].map(rk => {
+  // Hotspot contrast cards (all 7 regions with drying vs. wetting sub-regional contrast)
+  document.getElementById("hotspot-grid").innerHTML = ["south_america", "europe", "africa", "australia", "united_states", "north_america", "asia"].map(rk => {
     const hs = DATA.spatial[rk].hotspots[sc];
     return `
       <div class="hotspot-card">

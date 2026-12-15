@@ -1,6 +1,6 @@
 # CMIP6 Regional Climate Projections (`1985–2100`)
 
-Downscaled **CMIP6** (*Coupled Model Intercomparison Project Phase 6*) near-surface air temperature (`tas`, °C) and precipitation (`pr`, mm/day and % change) projections from `1985–2100` for **United States (CONUS)**, **North America**, **Europe**, **Asia**, **India**, and **Australia** using **`NASA/GDDP-CMIP6`** (`0.25°` daily downscaled projections) via Google Earth Engine.
+Downscaled **CMIP6** (*Coupled Model Intercomparison Project Phase 6*) near-surface air temperature (`tas`, °C) and precipitation (`pr`, mm/day and % change) projections from `1985–2100` for **United States (CONUS)**, **North America**, **Europe**, **Asia**, **India**, **Australia**, **South America**, and **Africa** using **`NASA/GDDP-CMIP6`** (`0.25°` daily downscaled projections) via Google Earth Engine.
 
 ## Interactive Report (GitHub Pages)
 The clean static website lives in [`docs/`](docs/) (`docs/index.html`, all regional spatial maps, combined summary charts, and downloadable CSVs). To publish via **GitHub Pages**, configure **Settings → Pages → Deploy from a branch → `main` / `/docs`**.
@@ -18,6 +18,8 @@ The clean static website lives in [`docs/`](docs/) (`docs/index.html`, all regio
   - `asia` — Asia (all Asian `wld_rgn` sub-regions + Asian Russia)
   - `india` — India
   - `australia` — Australia (Southern Hemisphere representation)
+  - `south_america` — South America
+  - `africa` — Africa
 
 ## Reproducing & Adding New Regions
 ```bash
@@ -33,8 +35,8 @@ python3 build_html_report.py
 
 ## Public Assets (`docs/`)
 - `index.html` — Interactive climate projections report (zero external CDN dependencies; works offline or on GitHub Pages).
-- `01_regional_temp_and_precip_trajectories.png` — 6-region `1985–2100` temperature anomaly (°C) and precipitation (% change) trajectories with 5-model min–max spread.
-- `02_mid_and_end_century_comparison.png` — Mid-century (`2041–2070`) and End-of-century (`2071–2100`) comparison across all 6 regions and scenarios.
+- `01_regional_temp_and_precip_trajectories.png` — 8-region `1985–2100` temperature anomaly (°C) and precipitation (% change) trajectories with 5-model min–max spread.
+- `02_mid_and_end_century_comparison.png` — Mid-century (`2041–2070`) and End-of-century (`2071–2100`) comparison across all 8 regions and scenarios.
 - `03_spatial_projections_<region>.png` — End-of-century (`2071–2100` vs. `1985–2014`) spatial $\Delta T$ (°C) and $\Delta P$ (%) maps for each region (`SSP2-4.5` & `SSP5-8.5`).
 - `cmip6_regional_projections_timeseries.csv` — Full annual regional timeseries per model & scenario.
 - `cmip6_regional_summary_2041_2100.csv` — Mid- and end-of-century ensemble mean & min–max summary table.
